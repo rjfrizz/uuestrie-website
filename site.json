@@ -21,7 +21,17 @@
   "canadahelps_fr": "https://www.canadahelps.org/fr/organismesdebienfaisance/unitarian-universalist-church-of-north-hatley-uu-estrie/",
   "newsletter_action": "https://uuestrie.us19.list-manage.com/subscribe/post?u=4d037c98d26418eabf4a05a3c&id=172334d646&f_id=009883e3f0",
   "newsletter_bot_field": "b_4d037c98d26418eabf4a05a3c_172334d646",
-  "coming_soon": [],
+  "coming_soon": [
+    {
+      "date": "2026-12-13",
+      "text": "Robin Cappucino"
+    },
+    {
+      "date": "2026-12-20",
+      "text": "Winter Solstice, with Rev. Nicoline Guerrier, Rev. Diane Rollert & Samantha Lefort",
+      "text_fr": "Solstice d’hiver, avec la révérende Nicoline Guerrier, la révérende Diane Rollert et Samantha Lefort"
+    }
+  ],
   "nav": [
     {
       "en": "Events",

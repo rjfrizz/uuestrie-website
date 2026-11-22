@@ -6,6 +6,7 @@ start: "10:30"
 end: "12:00"
 category: service
 image: images/events/2026-11-29.jpg
+image_alt: A lit Unitarian Universalist flaming chalice
 location: UUEstrie, Stoddard Hall (Downstairs), 201 Main Street, North Hatley
 ---
 In this service, Reverend Paul will offer reflections on our Universalist faith tradition's historic grounding and our current practice in complicated lives and a troubled world.
@@ -29,3 +30,6 @@ Le révérend Paul S. Sawyer est ministre titulaire de la First Universalist Soc
 Après le service : repas-partage et discussion sur les origines du monothéisme avec Aaron Ricker, Ph. D., et George Weller.
 
 Nous vous invitons à rester après le service pour notre heure du café : une belle occasion de savourer un café, un thé et quelques douceurs, et de prendre le temps d’échanger et de profiter de la compagnie les uns des autres.
+
+
+*Photo: [Last Minute Linda](https://commons.wikimedia.org/wiki/File:Flaming_Chalice_lit,_2018.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), via Wikimedia Commons.*
