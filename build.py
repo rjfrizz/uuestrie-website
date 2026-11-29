@@ -724,7 +724,8 @@ def render_events_index(events):
   <h2 class="section-title">{t("Past services and events", "Services et événements passés")}</h2>
   <div class="past">{past_html}</div>
 </div>"""
-    return layout("/events/", "Events", main)
+    return layout("/events/", "Events", main,
+                  "Upcoming Sunday services, concerts and events at UUEstrie in North Hatley, plus the archive of past services. Services every Sunday at 10:30 a.m.")
 
 
 def section_nav(url):
@@ -759,7 +760,8 @@ def render_news_index(posts):
   <p class="lede">{t("Stories and announcements from past years.", "Récits et annonces des années passées.")}</p>
   <ul class="past-list">{rows}</ul>
 </div>"""
-    return layout("/news/", "News", main)
+    return layout("/news/", "News", main,
+                  "News and past announcements from UUEstrie, the Unitarian Universalist church of North Hatley, Quebec.")
 
 
 def render_post(p):
@@ -769,7 +771,8 @@ def render_post(p):
   <p class="when">{t(date_en(p['date'], False, True), date_fr(p['date'], False, True))}</p>
   <div class="prose {p['scope']}">{p['body']}</div>
 </article>"""
-    return layout(p["url"], p["title"], main)
+    desc = shorten(p["excerpt"].get("en") or p["excerpt"].get("any") or p["excerpt"].get("fr") or "", 160)
+    return layout(p["url"], p["title"], main, desc)
 
 
 def redirect_html(target):

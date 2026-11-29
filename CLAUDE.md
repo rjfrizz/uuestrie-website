@@ -77,7 +77,9 @@ In page HTML, use `lang="en"` / `lang="fr"` attributes on elements, and
 
 ## Editing pages
 
-Pages are plain HTML fragments in `content/pages/` with a small header (`title:`, `title_fr:`).
+Pages are plain HTML fragments in `content/pages/` with a small header (`title:`, `title_fr:`,
+`description:`). The description is the one-sentence summary Google shows under the page title;
+give every new page its own (about 150 characters, in quotes), or it falls back to the site tagline.
 `content/pages/about/history.html` → `/about/history/`; `index.html` in a folder → that folder's URL.
 Keep English and French blocks next to each other. To add a page to the menu, edit `nav` in `site.json`.
 The page title is the only `<h1>`: start in-page headings at `<h2>` (the build turns any stray
