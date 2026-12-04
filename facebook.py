@@ -1,4 +1,4 @@
-"""Post this week's events to the UUEstrie Facebook Page.
+"""Post this week's events to the UUEstrie Facebook Page and Instagram account.
 
     python3 facebook.py --dry-run            show what would be posted (no Facebook access needed)
     python3 facebook.py --dry-run 2026-12-13 show the post for the event on that date
@@ -8,6 +8,12 @@ Runs from the GitHub deploy workflow after every deploy (each push, and every
 Monday morning). It posts each event starting within the next DAYS_AHEAD days
 that isn't on the Page yet. "Already posted" is recognised by the event's web
 address, which ends every post, so a re-run or a later edit never posts twice.
+
+Instagram: if an Instagram professional account is linked to the Page and the
+token has instagram_basic + instagram_content_publish, the same post (photo +
+caption) goes there too. Events without an image are skipped on Instagram,
+and captions over Instagram's 2,200-character limit keep only the first
+paragraph in each language.
 
 Standard library only, like build.py.
 """
@@ -26,6 +32,7 @@ DAYS_AHEAD = 7
 GRAPH = "https://graph.facebook.com"
 DIVIDER = "~~~~~~~~~~~"
 DEFAULT_LOCATION = "UUEstrie, 201 Main Street, North Hatley"
+IG_MAX = 2200
 
 
 def plain(md):
@@ -46,10 +53,12 @@ def split_body(path):
     return plain(parts[0]), plain(parts[1]) if len(parts) > 1 else ""
 
 
-def message(e):
+def message(e, short=False):
     path = build.CONTENT / "events" / e["file"]
     meta, _ = build.read_front_matter(path)
     en, fr = split_body(path)
+    if short:
+        en, fr = en.split("\n")[0], fr.split("\n")[0]
     s = e["start"]
     day = build.EN_DAYS[s.weekday()].upper()
     lines = [f"THIS {day} - {build.EN_MONTHS[s.month - 1][:3].upper()} {s.day}", e["title"]]
@@ -65,6 +74,12 @@ def message(e):
         lines.append(fr)
     lines += ["", build.SITE["base_url"].rstrip("/") + e["url"]]
     return "\n".join(lines)
+
+
+def caption(e):
+    """Instagram caption: the full message if it fits, else the short version."""
+    msg = message(e)
+    return msg if len(msg) <= IG_MAX else message(e, short=True)[:IG_MAX]
 
 
 def due(events, now, only_date=None):
@@ -104,6 +119,10 @@ def main(argv):
         for e in todo:
             img = build.SITE["base_url"] + e["image"] if e["image"] else "(no image)"
             print(f"===== {e['file']}  image: {img}\n{message(e)}\n")
+            if e["image"] and len(message(e)) > IG_MAX:
+                print(f"----- Instagram caption (shortened, {IG_MAX} max):\n{caption(e)}\n")
+            elif not e["image"]:
+                print("----- Instagram: skipped (no image)\n")
         return
 
     page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
@@ -125,6 +144,30 @@ def main(argv):
         else:
             res = graph("POST", f"{page}/feed", {"message": msg, "access_token": token})
         print(f"Facebook: posted {e['file']} -> {res.get('post_id') or res.get('id')}")
+
+    post_instagram(page, token, todo)
+
+
+def post_instagram(page, token, todo):
+    ig = graph("GET", page, {"fields": "instagram_business_account", "access_token": token})
+    ig_id = (ig.get("instagram_business_account") or {}).get("id")
+    if not ig_id:
+        print("Instagram: no account linked to the Page, skipping.")
+        return
+    recent = graph("GET", f"{ig_id}/media", {"fields": "caption", "limit": 50, "access_token": token})
+    posted = " ".join(m.get("caption", "") for m in recent.get("data", []))
+    for e in todo:
+        link = build.SITE["base_url"].rstrip("/") + e["url"]
+        if link in posted:
+            print(f"Instagram: already posted {e['file']}")
+            continue
+        if not e["image"]:
+            print(f"Instagram: {e['file']} has no image, skipping.")
+            continue
+        box = graph("POST", f"{ig_id}/media", {"image_url": build.SITE["base_url"] + e["image"],
+                                                "caption": caption(e), "access_token": token})
+        res = graph("POST", f"{ig_id}/media_publish", {"creation_id": box["id"], "access_token": token})
+        print(f"Instagram: posted {e['file']} -> {res.get('id')}")
 
 
 if __name__ == "__main__":
