@@ -53,6 +53,17 @@ templates/event.md   copy this to start a new event
 7. If the project is a git repository with a remote, commit with a message like
    `Add Nov 22 service: <title>` and push only when the user asks — pushing publishes the site.
 
+### Facebook
+
+After every deploy, `facebook.py` posts each event starting in the next 7 days to the
+UUEstrie Facebook Page (photo + text: "THIS SUNDAY - DEC 6", title, date/time/place,
+English, `~~~~~~~~~~~`, French, then the event link). The link is how it knows an event
+was already posted, so edits never repost. Preview with `python3 facebook.py --dry-run`
+(or `--dry-run YYYY-MM-DD`). Add `facebook_details: no` to an event's front matter to leave
+out the date/time/place line (e.g. a "no service this week" notice). It needs the GitHub
+secrets `FB_PAGE_ID` and `FB_PAGE_TOKEN`; without them it skips. So pushing an event this
+week publishes it to Facebook too.
+
 ### Drafts from the presenter form
 
 New services submitted through the presenter Google Form are turned into drafts in

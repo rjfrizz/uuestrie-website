@@ -1,6 +1,7 @@
 # Builds the site and publishes it to GitHub Pages on every push to main,
 # and every Monday morning so "upcoming" vs "past" events roll over even
-# if nobody pushed that week.
+# if nobody pushed that week. After deploying it posts the week's events
+# to Facebook (see facebook.py).
 name: Build and deploy
 on:
   push:
@@ -32,3 +33,11 @@ jobs:
           path: public
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Post this week's events to the Facebook Page (skips quietly until the
+      # FB_PAGE_ID / FB_PAGE_TOKEN secrets exist; never posts the same event twice).
+      - name: Post to Facebook
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python3 facebook.py
