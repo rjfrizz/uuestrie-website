@@ -3,6 +3,7 @@
     python3 facebook.py --dry-run            show what would be posted (no Facebook access needed)
     python3 facebook.py --dry-run 2026-12-13 show the post for the event on that date
     python3 facebook.py                      post (needs FB_PAGE_ID and FB_PAGE_TOKEN)
+    python3 facebook.py --check              test the Page/Instagram connection, post nothing
 
 Runs from the GitHub deploy workflow after every deploy (each push, and every
 Monday morning). It posts each event starting within the next DAYS_AHEAD days
@@ -109,7 +110,42 @@ def graph(method, path, params):
         raise SystemExit(f"Facebook error {err.code} on {path}: {detail}")
 
 
+def check(page, token):
+    """Report what the token can see and do. Never posts."""
+    ok = True
+    try:
+        p = graph("GET", page, {"fields": "name,instagram_business_account{username}", "access_token": token})
+        print(f"Facebook Page: OK, '{p.get('name')}'")
+    except SystemExit as err:
+        print(f"Facebook Page: FAILED, {err}")
+        return False
+    dbg = graph("GET", "debug_token", {"input_token": token, "access_token": token}).get("data", {})
+    scopes = set(dbg.get("scopes", []))
+    expires = dbg.get("expires_at", 0)
+    print(f"Token type: {dbg.get('type')}; expires: {'never' if not expires else dt.datetime.fromtimestamp(expires, dt.timezone.utc)}")
+    for need in ("pages_manage_posts", "pages_read_engagement", "instagram_basic", "instagram_content_publish"):
+        has = need in scopes
+        ok &= has or need.startswith("instagram")
+        print(f"  permission {need}: {'yes' if has else 'MISSING'}")
+    ig = p.get("instagram_business_account")
+    if ig:
+        print(f"Instagram: linked, @{ig.get('username', '?')} (id {ig['id']})")
+        try:
+            graph("GET", f"{ig['id']}/media", {"fields": "id", "limit": 1, "access_token": token})
+            print("Instagram: can read posts, OK")
+        except SystemExit as err:
+            print(f"Instagram: FAILED reading posts, {err}")
+    else:
+        print("Instagram: NOT linked to this Page (or token lacks instagram_basic). Instagram posts will be skipped.")
+    return ok
+
+
 def main(argv):
+    if "--check" in argv:
+        page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
+        if not page or not token:
+            raise SystemExit("FB_PAGE_ID / FB_PAGE_TOKEN not set.")
+        raise SystemExit(0 if check(page, token) else 1)
     dry = "--dry-run" in argv
     dates = [a for a in argv if re.fullmatch(r"\d{4}-\d{2}-\d{2}", a)]
     only = dt.date.fromisoformat(dates[0]) if dates else None
