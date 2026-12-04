@@ -82,6 +82,12 @@ def caption(e):
     return msg if len(msg) <= IG_MAX else message(e, short=True)[:IG_MAX]
 
 
+def wants(e, network):
+    """False if the event's front matter says e.g. `facebook: no` (already posted by hand)."""
+    meta, _ = build.read_front_matter(build.CONTENT / "events" / e["file"])
+    return meta.get(network, "yes").lower() not in ("no", "false", "0")
+
+
 def due(events, now, only_date=None):
     if only_date:
         return [e for e in events if e["start"].date() == only_date]
@@ -134,7 +140,7 @@ def main(argv):
     posted = " ".join(p.get("message", "") for p in recent.get("data", []))
     for e in todo:
         link = build.SITE["base_url"].rstrip("/") + e["url"]
-        if link in posted:
+        if link in posted or not wants(e, "facebook"):
             print(f"Facebook: already posted {e['file']}")
             continue
         msg = message(e)
@@ -158,7 +164,7 @@ def post_instagram(page, token, todo):
     posted = " ".join(m.get("caption", "") for m in recent.get("data", []))
     for e in todo:
         link = build.SITE["base_url"].rstrip("/") + e["url"]
-        if link in posted:
+        if link in posted or not wants(e, "instagram"):
             print(f"Instagram: already posted {e['file']}")
             continue
         if not e["image"]:
