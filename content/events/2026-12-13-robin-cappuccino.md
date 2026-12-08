@@ -8,6 +8,8 @@ category: service
 image: images/events/2026-12-13.jpg
 image_alt: The Cappuccino family, Fred and Bonnie with many of their children, in an old group photo
 location: UUEstrie, Stoddard Hall (Downstairs), 201 Main Street, North Hatley
+facebook: no
+instagram: no
 ---
 Robin Hood Cappuccino is one of the 21 children parented by the late Fred Cappuccino and his wife of 73 years, Bonnie. A Unitarian Universalist minister, Fred, with his wife Bonnie, adopted 19 of their children from countries around the world. They then went on to found Child Haven International in 1985. Child Haven now provides loving care to 1,300 formerly destitute children at its Children's Homes in India, Nepal and Bangladesh. Fred passed away several months ago after celebrating his 100th birthday. Robin will reflect on being a member of the Cappuccino clan.
 
