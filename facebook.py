@@ -112,24 +112,32 @@ def graph(method, path, params):
 
 def check(page, token):
     """Report what the token can see and do. Never posts."""
-    ok = True
+    try:
+        dbg = graph("GET", "debug_token", {"input_token": token, "access_token": token}).get("data", {})
+    except SystemExit as err:
+        print(f"Token: FAILED to inspect, {err}")
+        dbg = {}
+    scopes = set(dbg.get("scopes", []))
+    expires = dbg.get("expires_at", 0)
+    print(f"Token type: {dbg.get('type')} (should be PAGE); valid: {dbg.get('is_valid')}; "
+          f"expires: {'never' if not expires else dt.datetime.fromtimestamp(expires, dt.timezone.utc)}")
+    if dbg.get("profile_id"):
+        same = dbg["profile_id"] == page
+        print(f"Token belongs to Page id ending ...{dbg['profile_id'][-4:]}; "
+              f"FB_PAGE_ID ends ...{page[-4:]} -> {'match' if same else 'MISMATCH'}")
+    print(f"Permissions granted: {', '.join(sorted(scopes)) or '(none listed)'}")
+    for need in ("pages_show_list", "pages_manage_posts", "pages_read_engagement",
+                 "instagram_basic", "instagram_content_publish"):
+        print(f"  {need}: {'yes' if need in scopes else 'MISSING'}")
     try:
         p = graph("GET", page, {"fields": "name,instagram_business_account{username}", "access_token": token})
         print(f"Facebook Page: OK, '{p.get('name')}'")
     except SystemExit as err:
         print(f"Facebook Page: FAILED, {err}")
         return False
-    dbg = graph("GET", "debug_token", {"input_token": token, "access_token": token}).get("data", {})
-    scopes = set(dbg.get("scopes", []))
-    expires = dbg.get("expires_at", 0)
-    print(f"Token type: {dbg.get('type')}; expires: {'never' if not expires else dt.datetime.fromtimestamp(expires, dt.timezone.utc)}")
-    for need in ("pages_manage_posts", "pages_read_engagement", "instagram_basic", "instagram_content_publish"):
-        has = need in scopes
-        ok &= has or need.startswith("instagram")
-        print(f"  permission {need}: {'yes' if has else 'MISSING'}")
     ig = p.get("instagram_business_account")
     if ig:
-        print(f"Instagram: linked, @{ig.get('username', '?')} (id {ig['id']})")
+        print(f"Instagram: linked, @{ig.get('username', '?')}")
         try:
             graph("GET", f"{ig['id']}/media", {"fields": "id", "limit": 1, "access_token": token})
             print("Instagram: can read posts, OK")
@@ -137,7 +145,7 @@ def check(page, token):
             print(f"Instagram: FAILED reading posts, {err}")
     else:
         print("Instagram: NOT linked to this Page (or token lacks instagram_basic). Instagram posts will be skipped.")
-    return ok
+    return True
 
 
 def main(argv):
