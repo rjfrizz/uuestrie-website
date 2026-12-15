@@ -198,6 +198,19 @@ def main(argv):
     post_instagram(page, token, todo)
 
 
+def wait_until_ready(container, token, tries=24, pause=5):
+    """Instagram processes the photo before it can be published; wait up to ~2 minutes."""
+    import time
+    for _ in range(tries):
+        st = graph("GET", container, {"fields": "status_code", "access_token": token}).get("status_code")
+        if st == "FINISHED":
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise SystemExit(f"Instagram could not process the image (status {st}).")
+        time.sleep(pause)
+    raise SystemExit("Instagram was still processing the image after 2 minutes.")
+
+
 def post_instagram(page, token, todo):
     ig = graph("GET", page, {"fields": "instagram_business_account", "access_token": token})
     ig_id = (ig.get("instagram_business_account") or {}).get("id")
@@ -216,6 +229,7 @@ def post_instagram(page, token, todo):
             continue
         box = graph("POST", f"{ig_id}/media", {"image_url": build.SITE["base_url"] + e["image"],
                                                 "caption": caption(e), "access_token": token})
+        wait_until_ready(box["id"], token)
         res = graph("POST", f"{ig_id}/media_publish", {"creation_id": box["id"], "access_token": token})
         print(f"Instagram: posted {e['file']} -> {res.get('id')}")
 
